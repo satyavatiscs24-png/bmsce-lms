@@ -201,7 +201,9 @@ export function ContestExamPage() {
   const [powerModalOpen, setPowerModalOpen] = useState(false);
   const [quitPassword, setQuitPassword] = useState('');
   const [quitError, setQuitError] = useState('');
-  const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 30 * 60);
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    section === 'B' ? 2 * 3600 + 15 * 60 : 2 * 3600 + 30 * 60
+  );
   const [consoleTab, setConsoleTab] = useState<'Sample Tests' | 'Custom Input' | 'Output'>('Sample Tests');
   const [activeSampleCase, setActiveSampleCase] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -301,6 +303,7 @@ export function ContestExamPage() {
       if (mcqAnswers[q.id] === q.correctKey) score += 1;
     });
     setConfirmSubmitA(false);
+    setSecondsLeft(2 * 3600 + 15 * 60);
     setSection('B');
     notify('Quiz Submitted', `Section A scored ${score} / 20.`);
   };
