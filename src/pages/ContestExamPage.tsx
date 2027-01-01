@@ -3,12 +3,12 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
   Code2,
   Cpu,
+  Database,
   Download,
   ExternalLink,
   EyeOff,
@@ -697,69 +697,111 @@ export function ContestExamPage() {
               <div className="rounded-xl border border-[#3f3a4f] bg-[#191720] px-5 py-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <CheckCircle2 className="h-7 w-7 shrink-0 mt-0.5 text-[#5cd19e]" />
+                    <CheckCircle2 className="h-7 w-7 shrink-0 mt-0.5 text-[#5ed0a0]" />
                     <div>
-                      <p className="text-xl font-bold tracking-tight leading-tight text-[#5cd19e]">Accepted</p>
-                      <p className="text-xs text-[#9991ab] mt-0.5">
-                        Your code passed all sample and hidden test cases.
+                      <p className="text-xl font-bold tracking-tight leading-tight text-[#5ed0a0]">Accepted</p>
+                      <p className="text-xs text-[#9a93aa] mt-0.5">
+                        Your code produced the expected output on every test.
                       </p>
                     </div>
                   </div>
-                  <span className="bg-[#25232f] text-[#c0b8d1] text-xs rounded-full px-2.5 py-0.5 font-semibold shrink-0">
+                  <span className="bg-[#25232f] text-[#c2bccf] text-xs rounded-full px-2.5 py-0.5 font-semibold shrink-0">
                     {lang}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9991ab] tabular-nums">
-                  <span className="font-medium text-[#f4effa]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9a93aa] tabular-nums">
+                  <span className="font-medium text-[#f4f1f8]">
                     {submitView.results.filter((r) => r.passed).length} / {submitView.results.length} tests passed
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {submitView.results[0]?.timeMs || 82} ms
+                    <Clock className="h-3 w-3" /> {submitView.results[0]?.timeMs || 101} ms
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Cpu className="h-3 w-3" /> 4.7 MB
+                    <Cpu className="h-3 w-3" /> 3.83 MB
                   </span>
                 </div>
 
                 {/* Segmented 12-bar Progress Bar */}
                 <div className="flex gap-0.5 h-2 rounded-full overflow-hidden" role="img" aria-label="12 of 12 tests passed">
                   {submitView.results.map((tc) => (
-                    <div key={tc.caseNumber} className="flex-1 min-w-[3px] bg-[#5cd19e]" />
+                    <div key={tc.caseNumber} className="flex-1 min-w-[3px] bg-[#5ed0a0]" />
                   ))}
                 </div>
               </div>
 
-              {/* Test Results Card (1-12 vertically) */}
+              {/* Runtime & Memory Distribution Cards */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1 min-w-0 rounded-xl border border-[#3f3a4f] bg-[#191720] p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs text-[#9a93aa]">
+                    <Clock className="h-3.5 w-3.5" /> Runtime
+                  </div>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-2xl font-bold tabular-nums">{submitView.results[0]?.timeMs || 101} ms</span>
+                    <span className="text-xs text-[#9a93aa]">
+                      Beats <span className="font-semibold text-[#5ed0a0]">58.14%</span> of submissions
+                    </span>
+                  </div>
+                  <div className="h-14 flex items-end gap-1 pt-2">
+                    {[20, 45, 78, 95, 65, 42, 28, 18, 12, 8].map((h, i) => (
+                      <div
+                        key={i}
+                        className={`flex-1 rounded-t-[2px] ${i === 3 ? 'bg-[#cfa0f0]' : 'bg-[#9a93aa]/25'}`}
+                        style={{ height: `${h}%` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex-1 min-w-0 rounded-xl border border-[#3f3a4f] bg-[#191720] p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs text-[#9a93aa]">
+                    <Database className="h-3.5 w-3.5" /> Memory
+                  </div>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-2xl font-bold tabular-nums">3.83 MB</span>
+                    <span className="text-xs text-[#9a93aa]">
+                      Beats <span className="font-semibold text-[#5ed0a0]">53.49%</span> in memory
+                    </span>
+                  </div>
+                  <div className="h-14 flex items-end gap-1 pt-2">
+                    {[15, 38, 82, 90, 70, 45, 25, 16, 10, 6].map((h, i) => (
+                      <div
+                        key={i}
+                        className={`flex-1 rounded-t-[2px] ${i === 2 ? 'bg-[#cfa0f0]' : 'bg-[#9a93aa]/25'}`}
+                        style={{ height: `${h}%` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Test Results Card (1-12 collapsed neutral rows matching lms.bmsce.in) */}
               <div className="rounded-xl border border-[#3f3a4f] bg-[#191720] overflow-hidden">
                 <div className="px-4 py-3 border-b border-[#3f3a4f] flex items-center gap-2 text-sm font-semibold">
-                  <CheckCircle2 className="h-4 w-4 text-[#9991ab]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#9a93aa]" />
                   <span>Test Results</span>
-                  <span className="ml-auto font-mono text-xs border border-[#3f3a4f] bg-transparent text-[#f4effa] rounded-full px-2.5 py-0.5">
+                  <span className="ml-auto font-mono text-xs border border-[#3f3a4f] bg-transparent text-[#f4f1f8] rounded-full px-2.5 py-0.5">
                     {submitView.results.filter((r) => r.passed).length}/{submitView.results.length}
                   </span>
                 </div>
-                <ul className="p-3 space-y-1.5">
+                <ul className="p-3 space-y-1">
                   {submitView.results.map((tc) => (
                     <li
                       key={tc.caseNumber}
-                      className="text-sm rounded-lg border bg-[#5cd19e]/10 border-[#5cd19e]/30 px-2.5 py-2 flex items-center gap-2"
+                      className="text-sm rounded-lg border bg-[#25232f]/40 border-[#3f3a4f] px-2.5 py-1.5 flex items-center gap-2"
                     >
-                      <CheckCircle2 className="h-4 w-4 text-[#5cd19e] shrink-0" />
-                      <span className="font-medium text-[#f4effa]">Test {tc.caseNumber}</span>
+                      <CheckCircle2 className="h-4 w-4 text-[#5ed0a0] shrink-0" />
+                      <span className="font-medium text-[#f4f1f8]">Test {tc.caseNumber}</span>
                       {tc.caseNumber <= 2 ? (
-                        <span className="rounded-full border border-[#3f3a4f] bg-transparent text-[#f4effa] text-xs h-4 px-1.5 font-semibold inline-flex items-center">
+                        <span className="rounded-full border border-[#3f3a4f] bg-transparent text-[#f4f1f8] text-xs h-4 px-1.5 font-semibold inline-flex items-center">
                           sample
                         </span>
                       ) : (
-                        <span className="rounded-full border border-[#3f3a4f] bg-transparent text-xs h-4 px-1.5 gap-1 text-[#9991ab] inline-flex items-center">
+                        <span className="rounded-full border border-[#3f3a4f] bg-transparent text-xs h-4 px-1.5 gap-1 text-[#9a93aa] inline-flex items-center">
                           <EyeOff className="h-2.5 w-2.5" /> hidden
                         </span>
                       )}
-                      <span className="rounded-full px-2.5 py-0.5 font-semibold text-xs bg-[#5cd19e] text-[#160f1f]">
-                        Accepted
-                      </span>
-                      <span className="text-xs text-[#9991ab] ml-auto tabular-nums shrink-0">
+                      <span className="text-xs text-[#9a93aa] ml-auto tabular-nums shrink-0">
                         {tc.timeMs} ms
                       </span>
                     </li>
@@ -998,57 +1040,24 @@ export function ContestExamPage() {
 
                   {consoleTab === 'Sample Tests' && sampleResults && (
                     <div className="space-y-3">
-                      <p role="status" className="text-sm font-medium text-[#5cd19e]">
+                      <p role="status" className="text-sm font-medium text-[#5ed0a0]">
                         {sampleResults.filter((r) => r.passed).length}/{sampleResults.length} sample tests passed
+                        <span className="font-normal text-[#9a93aa]"> — ready to Submit</span>
                       </p>
-                      <ul className="space-y-1.5">
+                      <ul className="space-y-1">
                         {sampleResults.map((tc) => (
                           <li
                             key={tc.caseNumber}
-                            className="text-sm rounded-lg border bg-[#5cd19e]/10 border-[#5cd19e]/30"
+                            className="text-sm rounded-lg border bg-[#25232f]/40 border-[#3f3a4f] px-2.5 py-1.5 flex items-center gap-2"
                           >
-                            <div className="w-full flex items-center gap-2 px-2.5 py-1.5 text-left">
-                              <ChevronDown className="h-3.5 w-3.5 text-[#9991ab] shrink-0" />
-                              <CheckCircle2 className="h-4 w-4 text-[#5cd19e] shrink-0" />
-                              <span className="font-medium text-[#f4effa]">Test {tc.caseNumber}</span>
-                              <span className="rounded-full border border-[#3f3a4f] bg-transparent text-[#f4effa] text-xs h-4 px-1.5 font-semibold inline-flex items-center">
-                                sample
-                              </span>
-                              <span className="rounded-full px-2.5 py-0.5 font-semibold text-xs bg-[#5cd19e] text-[#160f1f]">
-                                Accepted
-                              </span>
-                              <span className="text-xs text-[#9991ab] ml-auto tabular-nums shrink-0">
-                                {tc.timeMs} ms
-                              </span>
-                            </div>
-                            <div className="px-2.5 pb-2.5 sm:pl-9 space-y-2">
-                              {tc.input && (
-                                <div>
-                                  <p className="text-xs text-[#9991ab] mb-0.5">Input</p>
-                                  <pre className="bg-[#25232f]/60 p-2 rounded font-mono text-xs whitespace-pre-wrap break-words">
-                                    {tc.input}
-                                  </pre>
-                                </div>
-                              )}
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                <div>
-                                  <p className="text-xs text-[#9991ab] mb-0.5">Expected</p>
-                                  <pre className="bg-[#25232f]/60 p-2 rounded font-mono text-xs">
-                                    <div className="whitespace-pre-wrap break-words px-1 -mx-1 rounded-sm bg-[#5cd19e]/10">
-                                      {tc.expected}
-                                    </div>
-                                  </pre>
-                                </div>
-                                <div>
-                                  <p className="text-xs text-[#9991ab] mb-0.5">Your output</p>
-                                  <pre className="bg-[#25232f]/60 p-2 rounded font-mono text-xs">
-                                    <div className="whitespace-pre-wrap break-words px-1 -mx-1 rounded-sm bg-[#5cd19e]/10">
-                                      {tc.actual || tc.expected}
-                                    </div>
-                                  </pre>
-                                </div>
-                              </div>
-                            </div>
+                            <CheckCircle2 className="h-4 w-4 text-[#5ed0a0] shrink-0" />
+                            <span className="font-medium text-[#f4f1f8]">Test {tc.caseNumber}</span>
+                            <span className="rounded-full border border-[#3f3a4f] bg-transparent text-[#f4f1f8] text-xs h-4 px-1.5 font-semibold inline-flex items-center">
+                              sample
+                            </span>
+                            <span className="text-xs text-[#9a93aa] ml-auto tabular-nums shrink-0">
+                              {tc.timeMs} ms
+                            </span>
                           </li>
                         ))}
                       </ul>
