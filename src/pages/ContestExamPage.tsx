@@ -210,6 +210,7 @@ export function ContestExamPage() {
   const [consoleTab, setConsoleTab] = useState<'Sample Tests' | 'Custom Input' | 'Output'>('Sample Tests');
   const [activeSampleCase, setActiveSampleCase] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [traceIdx, setTraceIdx] = useState(0);
 
   const PROBLEM_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
   const [nowTime, setNowTime] = useState(() =>
@@ -865,7 +866,7 @@ export function ContestExamPage() {
                 </span>
               </div>
 
-              <div className="p-5 space-y-4 overflow-y-auto flex-1">
+              <div className="p-5 space-y-5 overflow-y-auto flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
@@ -884,14 +885,14 @@ export function ContestExamPage() {
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       disabled={codeIdx === 0}
-                      onClick={() => { setCodeIdx((i) => Math.max(0, i - 1)); setSampleResults(null); }}
+                      onClick={() => { setCodeIdx((i) => Math.max(0, i - 1)); setSampleResults(null); setTraceIdx(0); }}
                       className="p-1 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       disabled={codeIdx === EXAM_CODING_PROBLEMS.length - 1}
-                      onClick={() => { setCodeIdx((i) => Math.min(EXAM_CODING_PROBLEMS.length - 1, i + 1)); setSampleResults(null); }}
+                      onClick={() => { setCodeIdx((i) => Math.min(EXAM_CODING_PROBLEMS.length - 1, i + 1)); setSampleResults(null); setTraceIdx(0); }}
                       className="p-1 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -899,34 +900,173 @@ export function ContestExamPage() {
                   </div>
                 </div>
 
-                <p className="text-[13.5px] text-slate-700 leading-relaxed">{currentProblem.statement}</p>
+                {/* Story Intro Paragraphs */}
+                <div className="space-y-3 text-[13.5px] text-slate-700 leading-relaxed">
+                  {currentProblem.storyParagraphs.map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                </div>
 
-                <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-slate-800">Sample Visualization</div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 whitespace-pre-wrap">
-                    Input: {currentProblem.samples[0]?.input.replace(/\n/g, ' | ')}
-                    {'\n'}Expected Output: {currentProblem.samples[0]?.output.replace(/\n/g, ' | ')}
+                {/* Sample Visualization: ASCII Diagram + Visual Table Card */}
+                <div className="space-y-2.5">
+                  <h3 className="text-sm font-semibold text-slate-900">Sample Visualization</h3>
+                  <pre className="rounded-lg border border-slate-200 bg-slate-100/80 p-3.5 font-mono text-xs text-slate-800 overflow-x-auto leading-relaxed">
+                    {currentProblem.asciiDiagram}
+                  </pre>
+
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 overflow-x-auto">
+                    <div className="text-xs font-bold text-slate-800 mb-2">{currentProblem.visualTableTitle}</div>
+                    <table className="w-max min-w-0 border-collapse font-mono text-xs text-slate-800">
+                      <thead>
+                        <tr>
+                          {currentProblem.visualTableHeaders.map((h) => (
+                            <th key={h} className="border border-slate-300 bg-slate-200/70 px-2.5 py-1 text-center font-semibold">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentProblem.visualTableRows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`border border-slate-300 px-2.5 py-1 text-center ${
+                                  cell === 'lost' || cell === 'No' ? 'bg-blue-100 border-blue-400 font-bold text-blue-800' : 'bg-white'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="text-xs text-slate-500 mt-2">{currentProblem.visualTableCaption}</div>
                   </div>
                 </div>
 
+                {/* Description & Task */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-slate-900">Description</h3>
+                  <p className="text-[13.5px] text-slate-700 leading-relaxed">{currentProblem.descriptionDetail}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-slate-900">Task</h3>
+                  <p className="text-[13.5px] text-slate-700 leading-relaxed">{currentProblem.taskDetail}</p>
+                </div>
+
+                {/* Input Format, Output Format, Constraints */}
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-slate-800">Input Format</div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                  <h3 className="text-sm font-semibold text-slate-900">Input Format</h3>
+                  <pre className="rounded-lg border border-slate-200 bg-slate-100/80 p-3 font-mono text-xs text-slate-800 whitespace-pre-wrap">
                     {currentProblem.inputFormat}
-                  </div>
+                  </pre>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-slate-800">Output Format</div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                  <h3 className="text-sm font-semibold text-slate-900">Output Format</h3>
+                  <pre className="rounded-lg border border-slate-200 bg-slate-100/80 p-3 font-mono text-xs text-slate-800 whitespace-pre-wrap">
                     {currentProblem.outputFormat}
-                  </div>
+                  </pre>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-slate-800">Constraints</div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 space-y-0.5">
+                  <h3 className="text-sm font-semibold text-slate-900">Constraints</h3>
+                  <div className="rounded-lg border border-slate-200 bg-slate-100/80 p-3 text-xs font-mono text-slate-800 space-y-1">
                     {currentProblem.constraints.map((c) => <div key={c}>{c}</div>)}
+                  </div>
+                </div>
+
+                {/* Examples with 2-column Input/Output + Explanation Card */}
+                {currentProblem.samples.map((s, i) => (
+                  <div key={i} className="space-y-2">
+                    <h3 className="text-sm font-semibold text-slate-900">Example {i + 1}</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <div className="text-xs font-medium text-slate-500 mb-1">Input</div>
+                        <pre className="rounded-lg border border-slate-200 bg-slate-100/80 p-3 font-mono text-xs text-slate-800 whitespace-pre-wrap">
+                          {s.input}
+                        </pre>
+                      </div>
+                      <div>
+                        <div className="text-xs font-medium text-slate-500 mb-1">Output</div>
+                        <pre className="rounded-lg border border-slate-200 bg-slate-100/80 p-3 font-mono text-xs text-slate-800 whitespace-pre-wrap">
+                          {s.output}
+                        </pre>
+                      </div>
+                    </div>
+                    {s.explanation && (
+                      <div className="rounded-lg border border-purple-200 bg-purple-50 p-3">
+                        <div className="text-xs font-semibold text-purple-800 mb-1">Explanation</div>
+                        <p className="text-xs text-purple-900 leading-relaxed">{s.explanation}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {/* Interactive Visualize Trace Player */}
+                <div className="rounded-lg border border-slate-200 p-3.5 space-y-2.5 bg-slate-50/70">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-slate-900">Visualize</h3>
+                    <span className="text-xs text-slate-500">
+                      Step {traceIdx + 1} of {currentProblem.traceSteps.length}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded border border-slate-200 bg-white text-xs font-mono space-y-1">
+                    <div className="font-semibold text-slate-800">
+                      {currentProblem.traceSteps[traceIdx]?.action}
+                    </div>
+                    <div className="text-slate-600">
+                      {currentProblem.traceSteps[traceIdx]?.state} · {currentProblem.traceSteps[traceIdx]?.visited}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setTraceIdx(0)}
+                      className="px-2.5 py-1 rounded border border-slate-300 bg-white text-xs font-medium hover:bg-slate-100"
+                    >
+                      First
+                    </button>
+                    <button
+                      type="button"
+                      disabled={traceIdx === 0}
+                      onClick={() => setTraceIdx((i) => Math.max(0, i - 1))}
+                      className="px-2.5 py-1 rounded border border-slate-300 bg-white text-xs font-medium hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      disabled={traceIdx >= currentProblem.traceSteps.length - 1}
+                      onClick={() => setTraceIdx((i) => Math.min(currentProblem.traceSteps.length - 1, i + 1))}
+                      className="px-2.5 py-1 rounded bg-[#0f172a] text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+
+                {/* Limits, Tags & Shortcut Footer Card */}
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 space-y-2">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> Time Limit: {currentProblem.timeLimit}</span>
+                    <span>Memory: {currentProblem.memoryLimit}</span>
+                    <span>Points: {currentProblem.points}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {currentProblem.tags.map((t) => (
+                      <span key={t} className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="pt-1 text-[11px] text-slate-500">
+                    <kbd className="px-1.5 py-0.5 rounded border border-slate-300 bg-white">Ctrl+Enter</kbd> Run ·{' '}
+                    <kbd className="px-1.5 py-0.5 rounded border border-slate-300 bg-white">Ctrl+Shift+Enter</kbd> Submit
                   </div>
                 </div>
               </div>
