@@ -9,13 +9,19 @@ import {
   Code2,
   Download,
   ExternalLink,
+  History,
   Loader2,
   Lock,
   Play,
   Power,
   RotateCw,
+  Send,
   ShieldCheck,
   Terminal,
+  Trophy,
+  Users,
+  Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import { CONTEST_MCQS, EXAM_CODING_PROBLEMS } from '../data/contestExamData';
@@ -198,6 +204,9 @@ export function ContestExamPage() {
   const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 30 * 60);
   const [consoleTab, setConsoleTab] = useState<'Sample Tests' | 'Custom Input' | 'Output'>('Sample Tests');
   const [activeSampleCase, setActiveSampleCase] = useState(0);
+  const [muted, setMuted] = useState(false);
+
+  const PROBLEM_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
   const [nowTime, setNowTime] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
@@ -429,10 +438,16 @@ export function ContestExamPage() {
           </div>
         </div>
       ) : (
-        <div className="shrink-0 h-12 border-b border-slate-200 bg-white px-3 sm:px-4 grid grid-cols-3 items-center">
-          <div />
-          {/* Centered 1, 2, 3, 4, 5, 6 */}
-          <div className="flex items-center justify-center gap-1">
+        <div className="shrink-0 h-12 border-b border-slate-200 bg-white px-3 sm:px-4 flex items-center justify-between gap-3 relative">
+          {/* Left: Contest Title */}
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-semibold text-xs sm:text-sm text-slate-900 truncate max-w-[190px] sm:max-w-xs">
+              CCO SEE A to K Section
+            </span>
+          </div>
+
+          {/* Centered A, B, C, D, E, F */}
+          <div className="flex items-center justify-center gap-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
             {EXAM_CODING_PROBLEMS.map((p, idx) => (
               <button
                 key={p.slug}
@@ -449,20 +464,47 @@ export function ContestExamPage() {
                     : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                {idx + 1}
+                {PROBLEM_LETTERS[idx]}
               </button>
             ))}
           </div>
-          {/* Right: Timer + Finish */}
-          <div className="flex items-center justify-end gap-2">
+
+          {/* Right: 752, Timer Pill + Mute, History, Leaderboard Trophy, Send + Finish */}
+          <div className="flex items-center justify-end gap-2 shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-600" title="Participants">
+              <Users className="w-3.5 h-3.5" /> 752
+            </span>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-mono font-semibold text-emerald-700">
               <Clock className="w-3.5 h-3.5" /> {formatTimer(secondsLeft)}
+              <button
+                type="button"
+                onClick={() => setMuted((m) => !m)}
+                title={muted ? 'Unmute timer alert' : 'Mute timer alert'}
+                className="hover:opacity-75 ml-0.5"
+              >
+                {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              </button>
             </span>
             <button
-              onClick={handleFinish}
-              className="px-3 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600"
+              type="button"
+              onClick={() => notify('Submission History', `${Object.values(submittedProblems).filter(Boolean).length} problem(s) submitted.`, 'info')}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
             >
-              Finish
+              <History className="w-3.5 h-3.5" /> History
+            </button>
+            <button
+              type="button"
+              onClick={() => notify('Leaderboard', 'Your current rank is #48 of 752.', 'info')}
+              title="Leaderboard"
+              className="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={handleFinish}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600"
+            >
+              <Send className="w-3 h-3" /> Finish
             </button>
           </div>
         </div>
@@ -679,7 +721,7 @@ export function ContestExamPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                   <h2 className="font-display font-semibold text-base text-slate-900">Submitted Code ({lang})</h2>
-                  <span className="text-xs text-slate-500">Question {codeIdx + 1}</span>
+                  <span className="text-xs text-slate-500">Problem {PROBLEM_LETTERS[codeIdx]}</span>
                 </div>
                 <pre className="p-4 rounded-md border border-slate-800 bg-[#1e1e1e] text-slate-100 font-mono text-xs overflow-x-auto max-h-[58vh] overflow-y-auto leading-relaxed">
                   {submitView.submittedCode}
@@ -719,7 +761,7 @@ export function ContestExamPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                      {codeIdx + 1}. {currentProblem.title}
+                      {PROBLEM_LETTERS[codeIdx]}. {currentProblem.title}
                     </h2>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
