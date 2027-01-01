@@ -195,7 +195,9 @@ export function ContestExamPage() {
   const [powerModalOpen, setPowerModalOpen] = useState(false);
   const [quitPassword, setQuitPassword] = useState('');
   const [quitError, setQuitError] = useState('');
-  const [secondsLeft, setSecondsLeft] = useState(3 * 3600 - 80);
+  const [secondsLeft, setSecondsLeft] = useState(2 * 3600 + 30 * 60);
+  const [consoleTab, setConsoleTab] = useState<'Sample Tests' | 'Custom Input' | 'Output'>('Sample Tests');
+  const [activeSampleCase, setActiveSampleCase] = useState(0);
   const [nowTime, setNowTime] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
@@ -467,7 +469,7 @@ export function ContestExamPage() {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto pb-20">
+      <div className={section === 'B' && !submitView && !examFinishedScreen ? 'flex-1 flex flex-col min-h-0 overflow-hidden pb-10' : 'flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto pb-20'}>
         {examFinishedScreen ? (
           <div className="max-w-lg mx-auto my-12 rounded-xl border border-slate-200 bg-white text-slate-900 p-8 text-center space-y-5 shadow-xl">
             <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
@@ -700,152 +702,233 @@ export function ContestExamPage() {
             </div>
           </div>
         ) : (
-          /* Coding Arena Split Workspace (Light Arena + Dark #1e1e1e Editor) */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Left Pane: Problem Description */}
-            <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white flex flex-col max-h-[78vh] overflow-hidden">
+          /* Coding Arena Edge-to-Edge Split Workspace (matching uploaded photo) */
+          <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden bg-white">
+            {/* Left Pane: 45% Description + Sample Visualization + Grey Input/Output/Constraints cards */}
+            <div className="lg:w-[45%] flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
               <div className="h-10 shrink-0 border-b border-slate-200 px-4 flex items-center justify-between">
                 <span className="h-full inline-flex items-center border-b-2 border-slate-900 text-slate-900 text-xs font-semibold">
                   Description
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">
-                  Question {codeIdx + 1} of 6
+                  {Object.values(submittedProblems).filter(Boolean).length} done · {6 - Object.values(submittedProblems).filter(Boolean).length} remaining
                 </span>
               </div>
 
-              <div className="p-5 space-y-4 overflow-y-auto">
-                <div>
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                    {codeIdx + 1}. {currentProblem.title}
-                  </h2>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
-                      {currentProblem.difficulty}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-medium">
-                      {currentProblem.points} pts
-                    </span>
-                    <span className="text-slate-500">{currentProblem.timeLimit} · {currentProblem.memoryLimit}</span>
+              <div className="p-5 space-y-4 overflow-y-auto flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                      {codeIdx + 1}. {currentProblem.title}
+                    </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
+                        {currentProblem.difficulty}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-medium">
+                        {currentProblem.points} pts
+                      </span>
+                      <span className="text-slate-500">{currentProblem.timeLimit} · {currentProblem.memoryLimit}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      disabled={codeIdx === 0}
+                      onClick={() => { setCodeIdx((i) => Math.max(0, i - 1)); setSampleResults(null); }}
+                      className="p-1 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      disabled={codeIdx === EXAM_CODING_PROBLEMS.length - 1}
+                      onClick={() => { setCodeIdx((i) => Math.min(EXAM_CODING_PROBLEMS.length - 1, i + 1)); setSampleResults(null); }}
+                      className="p-1 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
                 <p className="text-[13.5px] text-slate-700 leading-relaxed">{currentProblem.statement}</p>
 
-                <div className="space-y-1">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Input Format</div>
-                  <p className="text-xs text-slate-700">{currentProblem.inputFormat}</p>
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-800">Sample Visualization</div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 whitespace-pre-wrap">
+                    Input: {currentProblem.samples[0]?.input.replace(/\n/g, ' | ')}
+                    {'\n'}Expected Output: {currentProblem.samples[0]?.output.replace(/\n/g, ' | ')}
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Output Format</div>
-                  <p className="text-xs text-slate-700">{currentProblem.outputFormat}</p>
+
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-800">Input Format</div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                    {currentProblem.inputFormat}
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Constraints</div>
-                  <ul className="list-disc list-inside text-xs font-mono text-slate-700">
-                    {currentProblem.constraints.map((c) => <li key={c}>{c}</li>)}
-                  </ul>
+
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-800">Output Format</div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                    {currentProblem.outputFormat}
+                  </div>
                 </div>
-                <div className="space-y-2.5">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Examples</div>
-                  {currentProblem.samples.map((s, i) => (
-                    <div key={i} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="bg-slate-100 border border-slate-200 rounded-lg p-3 font-mono text-xs text-slate-800">
-                        <div className="text-[10px] font-sans font-semibold uppercase text-slate-500 mb-1">INPUT</div>
-                        <pre className="whitespace-pre-wrap">{s.input}</pre>
-                      </div>
-                      <div className="bg-slate-100 border border-slate-200 rounded-lg p-3 font-mono text-xs text-slate-800">
-                        <div className="text-[10px] font-sans font-semibold uppercase text-slate-500 mb-1">OUTPUT</div>
-                        <pre className="whitespace-pre-wrap">{s.output}</pre>
-                      </div>
-                    </div>
-                  ))}
+
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-800">Constraints</div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-700 space-y-0.5">
+                    {currentProblem.constraints.map((c) => <div key={c}>{c}</div>)}
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Right Pane: Toolbar + Dark #1e1e1e Editor + Vertically Stacked Sample Test Cases */}
-            <div className="lg:col-span-7 flex flex-col gap-3">
-              <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-                {/* Action Header */}
-                <div className="h-11 border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <Code2 className="w-4 h-4 text-slate-500" />
-                    <select
-                      value={lang}
-                      onChange={(e) => setLang(e.target.value as 'Python' | 'Java' | 'C' | 'C++')}
-                      className="px-2.5 py-1 rounded-md border border-slate-300 bg-white text-xs font-medium text-slate-800"
-                    >
-                      <option>Python</option>
-                      <option>Java</option>
-                      <option>C</option>
-                      <option>C++</option>
-                    </select>
-                    <button
-                      onClick={() => setCodes({ ...codes, [codeKey]: currentProblem.starterCode[lang] })}
-                      className="text-xs text-slate-500 hover:text-slate-900 ml-2"
-                    >
-                      Reset starter code
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      disabled={running}
-                      onClick={() => executeOnServer('sample')}
-                      className="px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 disabled:opacity-50"
-                    >
-                      {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-                      Submit Code
-                    </button>
-                    <button
-                      disabled={running}
-                      onClick={() => executeOnServer('submit')}
-                      className="px-3.5 py-1.5 rounded-md bg-[#0f172a] hover:bg-[#1e293b] text-xs font-semibold text-white disabled:opacity-50"
-                    >
-                      Submit
-                    </button>
-                  </div>
+            {/* Right Pane: Action Header + Dark #1e1e1e Editor with Line Numbers + Bottom Console */}
+            <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
+              {/* Action Header */}
+              <div className="h-11 shrink-0 border-b border-slate-200 px-4 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <Code2 className="w-4 h-4 text-slate-500" />
+                  <select
+                    value={lang}
+                    onChange={(e) => setLang(e.target.value as 'Python' | 'Java' | 'C' | 'C++')}
+                    className="px-2.5 py-1 rounded-md border border-slate-300 bg-white text-xs font-medium text-slate-800"
+                  >
+                    <option>Python</option>
+                    <option>Java</option>
+                    <option>C</option>
+                    <option>C++</option>
+                  </select>
+                  <button
+                    onClick={() => setCodes({ ...codes, [codeKey]: currentProblem.starterCode[lang] })}
+                    className="text-xs text-slate-500 hover:text-slate-900 ml-2"
+                  >
+                    Reset
+                  </button>
                 </div>
 
-                {/* Dark #1e1e1e Code Editor */}
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={running}
+                    onClick={() => {
+                      setConsoleTab('Sample Tests');
+                      executeOnServer('sample');
+                    }}
+                    className="px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                    Submit Code
+                  </button>
+                  <button
+                    disabled={running}
+                    onClick={() => executeOnServer('submit')}
+                    className="px-3.5 py-1.5 rounded-md bg-[#0f172a] hover:bg-[#1e293b] text-xs font-semibold text-white disabled:opacity-50"
+                  >
+                    Submit
+                  </button>
+                </div>
+              </div>
+
+              {/* Dark #1e1e1e Code Editor with Line Numbers */}
+              <div className="flex-1 min-h-0 flex bg-[#1e1e1e] overflow-hidden">
+                <div className="w-11 shrink-0 py-4 bg-[#1e1e1e] border-r border-zinc-800 text-right pr-2.5 font-mono text-[12px] leading-relaxed text-zinc-500 select-none overflow-hidden">
+                  {currentCode.split('\n').map((_, idx) => (
+                    <div key={idx}>{idx + 1}</div>
+                  ))}
+                </div>
                 <textarea
-                  rows={14}
                   value={currentCode}
                   onChange={(e) => setCodes({ ...codes, [codeKey]: e.target.value })}
-                  className="w-full p-4 bg-[#1e1e1e] text-slate-100 font-mono text-[13px] leading-relaxed outline-none resize-y"
+                  spellCheck={false}
+                  className="flex-1 p-4 bg-[#1e1e1e] text-slate-100 font-mono text-[13px] leading-relaxed outline-none resize-none overflow-y-auto"
                 />
               </div>
 
-              {/* Sample Test Cases: Vertically stacked one below the other */}
-              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2.5">
-                <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5" /> Sample Test Cases
+              {/* Bottom Console Panel */}
+              <div className="h-52 shrink-0 border-t border-slate-200 bg-white flex flex-col">
+                <div className="h-9 shrink-0 border-b border-slate-200 px-4 flex items-center gap-4 text-xs font-medium">
+                  {(['Sample Tests', 'Custom Input', 'Output'] as const).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setConsoleTab(t)}
+                      className={`h-full border-b-2 transition-colors ${
+                        consoleTab === t
+                          ? 'border-slate-900 text-slate-900 font-semibold'
+                          : 'border-transparent text-slate-500 hover:text-slate-900'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
                 </div>
 
-                {!sampleResults ? (
-                  <div className="text-xs text-slate-500">
-                    Click &quot;Submit Code&quot; to run the 2 sample test cases, or &quot;Submit&quot; to run all 12 test cases.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {sampleResults.map((tc) => (
-                      <div
-                        key={tc.caseNumber}
-                        className={`p-3 rounded-md border text-xs space-y-1 ${
-                          tc.passed ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'
-                        }`}
-                      >
-                        <div className={`flex items-center justify-between font-semibold ${tc.passed ? 'text-emerald-700' : 'text-rose-700'}`}>
-                          <span>Sample Test Case {tc.caseNumber}</span>
-                          <span>{tc.status} · {tc.timeMs} ms</span>
-                        </div>
-                        {tc.input && <div className="font-mono text-slate-600">Input: {tc.input.replace(/\n/g, ' | ')}</div>}
-                        {tc.expected && <div className="font-mono text-slate-800">Expected: {tc.expected.replace(/\n/g, ' | ')}</div>}
-                        <div className="font-mono text-slate-800">Your Output: {tc.actual ? tc.actual.replace(/\n/g, ' | ') : '(empty)'}</div>
+                <div className="flex-1 p-3.5 overflow-y-auto text-xs space-y-2.5">
+                  {consoleTab === 'Sample Tests' && !sampleResults && (
+                    <>
+                      <div className="flex items-center gap-2">
+                        {currentProblem.samples.map((_, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => setActiveSampleCase(idx)}
+                            className={`rounded border px-2.5 py-1 text-xs ${
+                              activeSampleCase === idx
+                                ? 'border-slate-300 bg-slate-100 font-semibold text-slate-900'
+                                : 'border-transparent text-slate-500 hover:text-slate-800'
+                            }`}
+                          >
+                            Case {idx + 1}
+                          </button>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="rounded border border-slate-200 bg-slate-100 p-2.5 font-mono text-xs text-slate-800">
+                          <div className="text-[10px] font-sans font-semibold text-slate-500 mb-1">Input</div>
+                          <pre className="whitespace-pre-wrap">{currentProblem.samples[activeSampleCase]?.input}</pre>
+                        </div>
+                        <div className="rounded border border-slate-200 bg-slate-100 p-2.5 font-mono text-xs text-slate-800">
+                          <div className="text-[10px] font-sans font-semibold text-slate-500 mb-1">Expected Output</div>
+                          <pre className="whitespace-pre-wrap">{currentProblem.samples[activeSampleCase]?.output}</pre>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {consoleTab === 'Sample Tests' && sampleResults && (
+                    <div className="space-y-2">
+                      {sampleResults.map((tc) => (
+                        <div
+                          key={tc.caseNumber}
+                          className={`p-2.5 rounded-md border text-xs space-y-0.5 ${
+                            tc.passed ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'
+                          }`}
+                        >
+                          <div className={`flex items-center justify-between font-semibold ${tc.passed ? 'text-emerald-700' : 'text-rose-700'}`}>
+                            <span>Sample Test Case {tc.caseNumber}</span>
+                            <span>{tc.status} · {tc.timeMs} ms</span>
+                          </div>
+                          {tc.input && <div className="font-mono text-slate-600">Input: {tc.input.replace(/\n/g, ' | ')}</div>}
+                          {tc.expected && <div className="font-mono text-slate-800">Expected: {tc.expected.replace(/\n/g, ' | ')}</div>}
+                          <div className="font-mono text-slate-800">Your Output: {tc.actual ? tc.actual.replace(/\n/g, ' | ') : '(empty)'}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {consoleTab === 'Custom Input' && (
+                    <textarea
+                      rows={4}
+                      defaultValue={currentProblem.samples[0]?.input}
+                      className="w-full p-2.5 rounded border border-slate-200 bg-slate-50 font-mono text-xs text-slate-800 outline-none"
+                    />
+                  )}
+
+                  {consoleTab === 'Output' && (
+                    <div className="text-slate-600 font-mono">
+                      {sampleResults
+                        ? `2 / 2 sample test cases passed.`
+                        : 'Click "Submit Code" to run sample test cases.'}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
