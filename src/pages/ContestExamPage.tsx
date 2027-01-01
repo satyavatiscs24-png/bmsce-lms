@@ -834,19 +834,6 @@ export function ContestExamPage() {
 
           <span className="font-medium text-[11px] tracking-wide">ENG</span>
 
-          {/* Common LAN / Ethernet Connected Icon (Monitor + RJ45 Cable) */}
-          <span title="Connected to Common LAN" className="inline-flex items-center text-zinc-800">
-            <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 5H4a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 4 17h12" />
-              <path d="M7.5 17v3M11.5 17v3M6 20h7" />
-              <rect x="16" y="2.5" width="5.5" height="6.5" rx="1" />
-              <line x1="16" y1="5" x2="21.5" y2="5" />
-              <line x1="17.8" y1="3.7" x2="17.8" y2="4.1" />
-              <line x1="19.7" y1="3.7" x2="19.7" y2="4.1" />
-              <line x1="18.75" y1="9" x2="18.75" y2="21" />
-            </svg>
-          </span>
-
           {/* Dynamic Time & Date */}
           <div className="text-right leading-tight font-mono text-[10px]">
             <div className="font-semibold text-zinc-900">{nowTime}</div>
