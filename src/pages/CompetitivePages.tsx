@@ -132,12 +132,12 @@ export function ContestDetailPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setSebModalOpen(true)}
+          <Link
+            to={`/contests/${contest.id}/exam?start=quiz`}
             className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-1.5 hover:opacity-90"
           >
-            <Lock className="w-3.5 h-3.5" /> Open in Safe Browser
-          </button>
+            Start Quiz (20 MCQs)
+          </Link>
           <Link to="/leaderboard" className="px-4 py-2 rounded-md border border-border bg-card text-xs font-medium">
             Leaderboard
           </Link>
