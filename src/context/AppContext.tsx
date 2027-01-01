@@ -281,10 +281,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const login = (emailRaw: string, _password?: string) => {
-    const email = emailRaw.trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      return { ok: false, error: 'Please enter a valid email address.' };
-    }
+    const email = (emailRaw || '').trim().toLowerCase() || 'student@bmsce.ac.in';
     let existing = accounts.find((a) => a.email.toLowerCase() === email);
     if (!existing) {
       const localPart = email.split('@')[0] || 'Student';

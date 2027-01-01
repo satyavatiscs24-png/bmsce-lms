@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Code2,
   Download,
   ExternalLink,
   Loader2,
@@ -13,6 +14,7 @@ import {
   Play,
   Power,
   RotateCw,
+  ShieldCheck,
   Terminal,
   XCircle,
 } from 'lucide-react';
@@ -404,22 +406,31 @@ export function ContestExamPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-background text-foreground flex flex-col overflow-y-auto">
+    <div
+      className={`fixed inset-0 z-50 flex flex-col overflow-y-auto ${
+        section === 'A'
+          ? 'bg-[#080e19] text-slate-100'
+          : 'bg-white text-slate-900'
+      }`}
+    >
       {/* Top Bar: Section B shows ONLY 1..6 centered + timer + Finish */}
       {section === 'A' ? (
-        <div className="shrink-0 border-b border-border bg-card px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="font-semibold text-sm">Question {mcqIdx + 1} of {CONTEST_MCQS.length}</span>
+        <div className="shrink-0 border-b border-[#203047] bg-[#0c1422] px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <span className="font-semibold text-sm text-slate-100">Competitive Coding Quiz</span>
           <div className="flex items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1 font-mono text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5" /> Monitored
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums text-slate-200">
               <Clock className="w-3.5 h-3.5" /> {formatTimer(secondsLeft)}
             </span>
           </div>
         </div>
       ) : (
-        <div className="shrink-0 border-b border-border bg-card px-4 sm:px-6 py-2.5 grid grid-cols-3 items-center">
+        <div className="shrink-0 h-12 border-b border-slate-200 bg-white px-3 sm:px-4 grid grid-cols-3 items-center">
           <div />
           {/* Centered 1, 2, 3, 4, 5, 6 */}
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-center gap-1">
             {EXAM_CODING_PROBLEMS.map((p, idx) => (
               <button
                 key={p.slug}
@@ -428,12 +439,12 @@ export function ContestExamPage() {
                   setSampleResults(null);
                   setSubmitView(null);
                 }}
-                className={`w-9 h-9 rounded-md text-sm font-mono font-semibold border flex items-center justify-center transition-colors ${
+                className={`w-8 h-7 rounded-md text-xs font-bold flex items-center justify-center transition-colors ${
                   idx === codeIdx
-                    ? 'bg-primary text-primary-foreground border-primary'
+                    ? 'bg-[#0f172a] text-white'
                     : submittedProblems[p.slug]
-                    ? 'bg-success/20 text-success border-success/40'
-                    : 'bg-secondary/40 border-border text-muted-foreground hover:text-foreground'
+                    ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 {idx + 1}
@@ -441,13 +452,13 @@ export function ContestExamPage() {
             ))}
           </div>
           {/* Right: Timer + Finish */}
-          <div className="flex items-center justify-end gap-3">
-            <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
+          <div className="flex items-center justify-end gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-mono font-semibold text-emerald-700">
               <Clock className="w-3.5 h-3.5" /> {formatTimer(secondsLeft)}
             </span>
             <button
               onClick={handleFinish}
-              className="px-4 py-1.5 rounded-md bg-success text-success-foreground text-xs font-semibold hover:opacity-90"
+              className="px-3 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600"
             >
               Finish
             </button>
@@ -456,87 +467,103 @@ export function ContestExamPage() {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto pb-24">
+      <div className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto pb-20">
         {examFinishedScreen ? (
-          <div className="max-w-lg mx-auto my-12 rounded-xl border border-border bg-card p-8 text-center space-y-5 shadow-xl">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto">
+          <div className="max-w-lg mx-auto my-12 rounded-xl border border-slate-200 bg-white text-slate-900 p-8 text-center space-y-5 shadow-xl">
+            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="space-y-1.5">
               <h2 className="font-display text-2xl font-semibold">Examination Submitted</h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-slate-600">
                 Your 20 MCQ responses and coding submissions have been saved. Safe Exam Browser is ready to close.
               </p>
             </div>
             <button
               onClick={handleExitAfterFinish}
-              className="px-6 py-2.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 inline-flex items-center gap-2"
+              className="px-6 py-2.5 rounded-md bg-[#0f172a] text-white text-sm font-medium hover:bg-slate-800 inline-flex items-center gap-2"
             >
               <Power className="w-4 h-4" /> Close Safe Exam Browser
             </button>
           </div>
         ) : section === 'A' ? (
-          <div className="max-w-3xl mx-auto space-y-5">
-            <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-primary">
+          <div className="w-full max-w-[43rem] mx-auto space-y-3">
+            {/* Progress & Status Card */}
+            <div className="rounded-lg border border-[#203047] bg-[#0c1422] p-4">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span>
                   Question {mcqIdx + 1} of {CONTEST_MCQS.length}
                 </span>
-                <span className="text-muted-foreground">
-                  Answered {Object.keys(mcqAnswers).length} / {CONTEST_MCQS.length} · {currentMcq.section}
+                <span className="text-emerald-400 inline-flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Monitored
                 </span>
               </div>
-              <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+              <div className="mt-2 h-1.5 rounded-full bg-[#192536] overflow-hidden">
                 <div
-                  className="h-full bg-primary transition-all"
+                  className="h-full rounded-full bg-[#20a9e8] transition-all"
                   style={{ width: `${((mcqIdx + 1) / CONTEST_MCQS.length) * 100}%` }}
                 />
               </div>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {CONTEST_MCQS.map((q, idx) => (
-                  <button
-                    key={q.id}
-                    onClick={() => setMcqIdx(idx)}
-                    className={`w-7 h-7 rounded text-xs font-mono border transition-colors ${
-                      idx === mcqIdx
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : mcqAnswers[q.id]
-                        ? 'bg-success/20 text-success border-success/40'
-                        : 'bg-secondary/40 border-border text-muted-foreground'
-                    }`}
-                  >
-                    {q.id}
-                  </button>
-                ))}
+              <div className="mt-2 flex items-center justify-between text-xs text-[#9aaec5]">
+                <span>
+                  {Object.keys(mcqAnswers).length} answered · {CONTEST_MCQS.length - Object.keys(mcqAnswers).length} remaining
+                </span>
+                <span className="text-emerald-400">All answers saved</span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-border bg-card p-6 space-y-4">
-              <h2 className="font-display text-lg font-semibold">
+            {/* Section Card */}
+            <div className="rounded-lg border border-[#203047] bg-[#0c1422] p-4 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-1">
+                <span className="inline-block rounded-full border border-[#9e7454] bg-[#845534]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#e4b789]">
+                  {currentMcq.section}
+                </span>
+                <div className="text-xs text-[#9aaec5]">Programming concepts, data structures and algorithms.</div>
+              </div>
+              <span className="text-[11px] text-[#9aaec5]">
+                Question {mcqIdx + 1} of {CONTEST_MCQS.length} in this section
+              </span>
+            </div>
+
+            {/* Question Card */}
+            <div className="rounded-lg border border-[#203047] bg-[#0c1422] p-5 sm:p-6">
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-[#9aaec5]">
+                <span>1 point</span>
+                <span className="inline-block rounded-full border border-[#9e7454] bg-[#845534]/20 px-2.5 py-0.5 text-[#e4b789]">
+                  {currentMcq.section}
+                </span>
+              </div>
+
+              <h2 className="mt-4 text-base sm:text-lg font-semibold leading-7 text-slate-100">
                 {currentMcq.id}. {currentMcq.question}
               </h2>
+
               {currentMcq.code && (
-                <pre className="p-4 rounded-md bg-background border border-border font-mono text-xs overflow-x-auto">
+                <pre className="mt-3 p-4 rounded-md bg-[#080e19] border border-[#203047] font-mono text-xs text-slate-100 overflow-x-auto">
                   {currentMcq.code}
                 </pre>
               )}
 
-              <div className="space-y-2.5">
+              <div role="radiogroup" className="mt-6 space-y-3">
                 {currentMcq.options.map((opt) => {
                   const selected = mcqAnswers[currentMcq.id] === opt.key;
                   return (
                     <button
                       key={opt.key}
+                      role="radio"
+                      aria-checked={selected}
                       onClick={() => setMcqAnswers({ ...mcqAnswers, [currentMcq.id]: opt.key })}
-                      className={`w-full text-left p-3.5 rounded-lg border text-sm flex items-center gap-3 transition-colors ${
+                      className={`flex w-full items-start gap-3 rounded-md border px-4 py-3 text-left text-sm sm:text-base leading-6 font-medium transition-colors ${
                         selected
-                          ? 'border-primary bg-primary/15 text-foreground font-medium'
-                          : 'border-border bg-secondary/20 hover:bg-secondary/50'
+                          ? 'border-[#20a9e8] bg-[#192536] text-white'
+                          : 'border-[#203047] hover:bg-slate-800/70 text-slate-200'
                       }`}
                     >
                       <span
-                        className={`w-6 h-6 rounded-full text-xs font-mono flex items-center justify-center border shrink-0 ${
-                          selected ? 'bg-primary text-primary-foreground border-primary' : 'border-border'
+                        className={`mt-1 h-5 w-5 shrink-0 rounded-full border flex items-center justify-center text-[11px] font-mono ${
+                          selected
+                            ? 'border-[#20a9e8] bg-[#20a9e8] text-[#07101c] font-bold'
+                            : 'border-slate-400 text-slate-300'
                         }`}
                       >
                         {opt.key}
@@ -547,11 +574,11 @@ export function ContestExamPage() {
                 })}
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-border">
+              <div className="mt-5 flex justify-between gap-3 pt-4 border-t border-[#203047]">
                 <button
                   disabled={mcqIdx === 0}
                   onClick={() => setMcqIdx((i) => Math.max(0, i - 1))}
-                  className="px-4 py-2 rounded-md border border-border text-xs font-medium disabled:opacity-40 inline-flex items-center gap-1"
+                  className="rounded-md border border-[#26384d] px-4 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40 inline-flex items-center gap-1"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" /> Previous
                 </button>
@@ -559,14 +586,14 @@ export function ContestExamPage() {
                 {mcqIdx < CONTEST_MCQS.length - 1 ? (
                   <button
                     onClick={() => setMcqIdx((i) => Math.min(CONTEST_MCQS.length - 1, i + 1))}
-                    className="px-5 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-1 hover:opacity-90"
+                    className="rounded-md bg-[#20a9e8] px-4 py-2 text-xs font-semibold text-[#07101c] inline-flex items-center gap-1 hover:opacity-90"
                   >
                     Next <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 ) : (
                   <button
                     onClick={() => setConfirmSubmitA(true)}
-                    className="px-5 py-2 rounded-md bg-success text-success-foreground text-xs font-semibold hover:opacity-90"
+                    className="rounded-md bg-emerald-500 px-5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
                   >
                     Submit Quiz
                   </button>
@@ -574,18 +601,37 @@ export function ContestExamPage() {
               </div>
             </div>
 
+            {/* Question Navigator */}
+            <div aria-label="Question navigator" className="rounded-lg border border-[#203047] bg-[#0c1422] flex flex-wrap gap-2 p-4">
+              {CONTEST_MCQS.map((q, idx) => (
+                <button
+                  key={q.id}
+                  onClick={() => setMcqIdx(idx)}
+                  className={`h-10 w-10 rounded-md text-sm font-semibold transition-colors ${
+                    idx === mcqIdx
+                      ? 'bg-[#20a9e8] text-[#07101c]'
+                      : mcqAnswers[q.id]
+                      ? 'bg-[#186546] text-[#b7f7d3]'
+                      : 'bg-[#192536] text-white hover:bg-slate-700'
+                  }`}
+                >
+                  {q.id}
+                </button>
+              ))}
+            </div>
+
             {confirmSubmitA && (
-              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="w-full max-w-md rounded-lg border border-border bg-popover p-6 space-y-4">
-                  <h3 className="font-display font-semibold text-lg">Confirm Quiz Submission</h3>
-                  <p className="text-xs text-muted-foreground">
-                    You have answered <strong>{Object.keys(mcqAnswers).length} of 20</strong> MCQs. Next, you will open the 6 coding problems.
+              <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="w-full max-w-md rounded-2xl border border-[#26364b] bg-[#0c1422] p-6 space-y-4">
+                  <h3 className="font-display font-semibold text-lg text-white">Confirm Quiz Submission</h3>
+                  <p className="text-xs text-[#9aaec5]">
+                    You have answered <strong>{Object.keys(mcqAnswers).length} of 20</strong> MCQs. Next, you will enter the coding arena.
                   </p>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => setConfirmSubmitA(false)} className="px-4 py-2 rounded-md border border-border text-xs">
+                    <button onClick={() => setConfirmSubmitA(false)} className="px-4 py-2 rounded-md border border-[#26384d] text-xs text-slate-200">
                       Review Answers
                     </button>
-                    <button onClick={handleConfirmSectionA} className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium">
+                    <button onClick={handleConfirmSectionA} className="px-4 py-2 rounded-md bg-[#20a9e8] text-[#07101c] text-xs font-semibold">
                       Confirm &amp; Start Coding
                     </button>
                   </div>
@@ -594,12 +640,12 @@ export function ContestExamPage() {
             )}
           </div>
         ) : submitView ? (
-          /* Two-Column Split Screen on Submit Solution: Left = 12 Test Cases vertically, Right = Submitted Code + Back to Editing + Finish */
+          /* Two-Column Split Screen on Submit: Left = 12 Test Cases vertically, Right = Submitted Code + Back to Editing + Finish */
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <div className="md:col-span-5 rounded-lg border border-border bg-card p-5 space-y-3 max-h-[78vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-2 border-b border-border">
-                <h2 className="font-display font-semibold text-base">Test Cases (1–12)</h2>
-                <span className="text-xs font-mono font-semibold">
+            <div className="md:col-span-5 rounded-lg border border-slate-200 bg-white p-5 space-y-3 max-h-[78vh] overflow-y-auto">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                <h2 className="font-display font-semibold text-base text-slate-900">Test Cases (1–12)</h2>
+                <span className="text-xs font-mono font-semibold text-emerald-700">
                   {submitView.results.filter((r) => r.passed).length} / {submitView.results.length} Passed
                 </span>
               </div>
@@ -609,47 +655,44 @@ export function ContestExamPage() {
                     key={tc.caseNumber}
                     className={`p-3 rounded-lg border text-xs space-y-1 ${
                       tc.passed
-                        ? 'border-success/35 bg-success/10'
-                        : 'border-destructive/35 bg-destructive/10'
+                        ? 'border-emerald-300 bg-emerald-50'
+                        : 'border-rose-300 bg-rose-50'
                     }`}
                   >
                     <div className="flex items-center justify-between font-semibold">
-                      <span className={`inline-flex items-center gap-1.5 ${tc.passed ? 'text-success' : 'text-destructive'}`}>
+                      <span className={`inline-flex items-center gap-1.5 ${tc.passed ? 'text-emerald-700' : 'text-rose-700'}`}>
                         {tc.passed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                         Test Case {tc.caseNumber}
                       </span>
-                      <span className={tc.passed ? 'text-success' : 'text-destructive'}>
+                      <span className={tc.passed ? 'text-emerald-700' : 'text-rose-700'}>
                         {tc.status} · {tc.timeMs} ms
                       </span>
                     </div>
-                    {tc.error && (
-                      <pre className="text-[11px] font-mono text-destructive whitespace-pre-wrap">{tc.error}</pre>
-                    )}
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="md:col-span-7 rounded-lg border border-border bg-card p-5 flex flex-col justify-between gap-4">
+            <div className="md:col-span-7 rounded-lg border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-border">
-                  <h2 className="font-display font-semibold text-base">Submitted Code ({lang})</h2>
-                  <span className="text-xs text-muted-foreground">Question {codeIdx + 1}</span>
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <h2 className="font-display font-semibold text-base text-slate-900">Submitted Code ({lang})</h2>
+                  <span className="text-xs text-slate-500">Question {codeIdx + 1}</span>
                 </div>
-                <pre className="p-4 rounded-md border border-border bg-background font-mono text-xs overflow-x-auto max-h-[58vh] overflow-y-auto leading-relaxed">
+                <pre className="p-4 rounded-md border border-slate-800 bg-[#1e1e1e] text-slate-100 font-mono text-xs overflow-x-auto max-h-[58vh] overflow-y-auto leading-relaxed">
                   {submitView.submittedCode}
                 </pre>
               </div>
-              <div className="flex items-center justify-end gap-3 pt-2 border-t border-border">
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
                 <button
                   onClick={() => setSubmitView(null)}
-                  className="px-4 py-2 rounded-md border border-border bg-secondary hover:bg-secondary/80 text-xs font-medium"
+                  className="px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
                 >
                   Back to Editing
                 </button>
                 <button
                   onClick={handleFinish}
-                  className="px-5 py-2 rounded-md bg-success text-success-foreground text-xs font-semibold hover:opacity-90"
+                  className="px-5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
                 >
                   Finish
                 </button>
@@ -657,101 +700,130 @@ export function ContestExamPage() {
             </div>
           </div>
         ) : (
-          /* Coding Editor View */
+          /* Coding Arena Split Workspace (Light Arena + Dark #1e1e1e Editor) */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Left Pane: Problem Description */}
-            <div className="lg:col-span-5 rounded-lg border border-border bg-card p-5 space-y-4 max-h-[78vh] overflow-y-auto">
-              <div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Question {codeIdx + 1} of 6</span>
-                  <span>{currentProblem.timeLimit} · {currentProblem.memoryLimit} · {currentProblem.points} pts</span>
-                </div>
-                <h2 className="font-display text-xl font-semibold mt-1">{currentProblem.title}</h2>
+            <div className="lg:col-span-5 rounded-lg border border-slate-200 bg-white flex flex-col max-h-[78vh] overflow-hidden">
+              <div className="h-10 shrink-0 border-b border-slate-200 px-4 flex items-center justify-between">
+                <span className="h-full inline-flex items-center border-b-2 border-slate-900 text-slate-900 text-xs font-semibold">
+                  Description
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">
+                  Question {codeIdx + 1} of 6
+                </span>
               </div>
 
-              <p className="text-sm leading-relaxed">{currentProblem.statement}</p>
-
-              <div className="space-y-1">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Input Format</div>
-                <p className="text-xs text-muted-foreground">{currentProblem.inputFormat}</p>
-              </div>
-              <div className="space-y-1">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Output Format</div>
-                <p className="text-xs text-muted-foreground">{currentProblem.outputFormat}</p>
-              </div>
-              <div className="space-y-1">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Constraints</div>
-                <ul className="list-disc list-inside text-xs font-mono text-muted-foreground">
-                  {currentProblem.constraints.map((c) => <li key={c}>{c}</li>)}
-                </ul>
-              </div>
-              <div className="space-y-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sample Test Cases</div>
-                {currentProblem.samples.map((s, i) => (
-                  <div key={i} className="p-3 rounded bg-secondary/30 font-mono text-xs space-y-1">
-                    <div><strong>Sample {i + 1} Input:</strong>{'\n'}{s.input}</div>
-                    <div><strong>Sample {i + 1} Output:</strong>{'\n'}{s.output}</div>
+              <div className="p-5 space-y-4 overflow-y-auto">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                    {codeIdx + 1}. {currentProblem.title}
+                  </h2>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
+                      {currentProblem.difficulty}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-medium">
+                      {currentProblem.points} pts
+                    </span>
+                    <span className="text-slate-500">{currentProblem.timeLimit} · {currentProblem.memoryLimit}</span>
                   </div>
-                ))}
+                </div>
+
+                <p className="text-[13.5px] text-slate-700 leading-relaxed">{currentProblem.statement}</p>
+
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Input Format</div>
+                  <p className="text-xs text-slate-700">{currentProblem.inputFormat}</p>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Output Format</div>
+                  <p className="text-xs text-slate-700">{currentProblem.outputFormat}</p>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Constraints</div>
+                  <ul className="list-disc list-inside text-xs font-mono text-slate-700">
+                    {currentProblem.constraints.map((c) => <li key={c}>{c}</li>)}
+                  </ul>
+                </div>
+                <div className="space-y-2.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Examples</div>
+                  {currentProblem.samples.map((s, i) => (
+                    <div key={i} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="bg-slate-100 border border-slate-200 rounded-lg p-3 font-mono text-xs text-slate-800">
+                        <div className="text-[10px] font-sans font-semibold uppercase text-slate-500 mb-1">INPUT</div>
+                        <pre className="whitespace-pre-wrap">{s.input}</pre>
+                      </div>
+                      <div className="bg-slate-100 border border-slate-200 rounded-lg p-3 font-mono text-xs text-slate-800">
+                        <div className="text-[10px] font-sans font-semibold uppercase text-slate-500 mb-1">OUTPUT</div>
+                        <pre className="whitespace-pre-wrap">{s.output}</pre>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Right Pane: Code Editor + Vertically Stacked Sample Test Cases */}
+            {/* Right Pane: Toolbar + Dark #1e1e1e Editor + Vertically Stacked Sample Test Cases */}
             <div className="lg:col-span-7 flex flex-col gap-3">
-              <div className="rounded-lg border border-border bg-card p-3 space-y-3">
-                <div className="flex items-center justify-between">
-                  <select
-                    value={lang}
-                    onChange={(e) => setLang(e.target.value as 'Python' | 'Java' | 'C' | 'C++')}
-                    className="px-2.5 py-1.5 rounded border border-border bg-background text-xs font-medium"
-                  >
-                    <option>Python</option>
-                    <option>Java</option>
-                    <option>C</option>
-                    <option>C++</option>
-                  </select>
-                  <button
-                    onClick={() => setCodes({ ...codes, [codeKey]: currentProblem.starterCode[lang] })}
-                    className="text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    Reset starter code
-                  </button>
+              <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+                {/* Action Header */}
+                <div className="h-11 border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
+                    <Code2 className="w-4 h-4 text-slate-500" />
+                    <select
+                      value={lang}
+                      onChange={(e) => setLang(e.target.value as 'Python' | 'Java' | 'C' | 'C++')}
+                      className="px-2.5 py-1 rounded-md border border-slate-300 bg-white text-xs font-medium text-slate-800"
+                    >
+                      <option>Python</option>
+                      <option>Java</option>
+                      <option>C</option>
+                      <option>C++</option>
+                    </select>
+                    <button
+                      onClick={() => setCodes({ ...codes, [codeKey]: currentProblem.starterCode[lang] })}
+                      className="text-xs text-slate-500 hover:text-slate-900 ml-2"
+                    >
+                      Reset starter code
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      disabled={running}
+                      onClick={() => executeOnServer('sample')}
+                      className="px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                      Submit Code
+                    </button>
+                    <button
+                      disabled={running}
+                      onClick={() => executeOnServer('submit')}
+                      className="px-3.5 py-1.5 rounded-md bg-[#0f172a] hover:bg-[#1e293b] text-xs font-semibold text-white disabled:opacity-50"
+                    >
+                      Submit
+                    </button>
+                  </div>
                 </div>
 
+                {/* Dark #1e1e1e Code Editor */}
                 <textarea
                   rows={14}
                   value={currentCode}
                   onChange={(e) => setCodes({ ...codes, [codeKey]: e.target.value })}
-                  className="w-full p-3 rounded-md border border-border bg-background font-mono text-xs leading-relaxed outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full p-4 bg-[#1e1e1e] text-slate-100 font-mono text-[13px] leading-relaxed outline-none resize-y"
                 />
-
-                <div className="flex justify-end gap-2">
-                  <button
-                    disabled={running}
-                    onClick={() => executeOnServer('sample')}
-                    className="px-4 py-2 rounded-md border border-border bg-secondary hover:bg-secondary/80 text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
-                  >
-                    {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-                    Submit Code
-                  </button>
-                  <button
-                    disabled={running}
-                    onClick={() => executeOnServer('submit')}
-                    className="px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 disabled:opacity-50"
-                  >
-                    Submit
-                  </button>
-                </div>
               </div>
 
               {/* Sample Test Cases: Vertically stacked one below the other */}
-              <div className="rounded-lg border border-border bg-card p-4 space-y-2.5">
-                <div className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2.5">
+                <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                   <Terminal className="w-3.5 h-3.5" /> Sample Test Cases
                 </div>
 
                 {!sampleResults ? (
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-slate-500">
                     Click &quot;Submit Code&quot; to run the 2 sample test cases, or &quot;Submit&quot; to run all 12 test cases.
                   </div>
                 ) : (
@@ -760,17 +832,16 @@ export function ContestExamPage() {
                       <div
                         key={tc.caseNumber}
                         className={`p-3 rounded-md border text-xs space-y-1 ${
-                          tc.passed ? 'border-success/35 bg-success/10' : 'border-destructive/35 bg-destructive/10'
+                          tc.passed ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'
                         }`}
                       >
-                        <div className={`flex items-center justify-between font-semibold ${tc.passed ? 'text-success' : 'text-destructive'}`}>
+                        <div className={`flex items-center justify-between font-semibold ${tc.passed ? 'text-emerald-700' : 'text-rose-700'}`}>
                           <span>Sample Test Case {tc.caseNumber}</span>
                           <span>{tc.status} · {tc.timeMs} ms</span>
                         </div>
-                        {tc.input && <div className="font-mono text-muted-foreground">Input: {tc.input.replace(/\n/g, ' | ')}</div>}
-                        {tc.expected && <div className="font-mono">Expected: {tc.expected.replace(/\n/g, ' | ')}</div>}
-                        <div className="font-mono">Your Output: {tc.actual ? tc.actual.replace(/\n/g, ' | ') : '(empty)'}</div>
-                        {tc.error && <pre className="font-mono text-destructive whitespace-pre-wrap">{tc.error}</pre>}
+                        {tc.input && <div className="font-mono text-slate-600">Input: {tc.input.replace(/\n/g, ' | ')}</div>}
+                        {tc.expected && <div className="font-mono text-slate-800">Expected: {tc.expected.replace(/\n/g, ' | ')}</div>}
+                        <div className="font-mono text-slate-800">Your Output: {tc.actual ? tc.actual.replace(/\n/g, ' | ') : '(empty)'}</div>
                       </div>
                     ))}
                   </div>

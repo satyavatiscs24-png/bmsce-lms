@@ -594,9 +594,11 @@ export function LoginPage() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Email address</label>
+              <label className="block text-xs font-medium text-zinc-400 mb-1">
+                Email address {mode === 'signin' && <span className="text-zinc-500">(optional — leave blank for instant access)</span>}
+              </label>
               <input
-                required
+                required={mode === 'signup'}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
