@@ -827,16 +827,16 @@ export function ContestExamPage() {
               </div>
             </div>
 
-            {/* Right Pane: Action Header + Dark #1e1e1e Editor with Line Numbers + Bottom Console */}
-            <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-white">
-              {/* Action Header */}
-              <div className="h-11 shrink-0 border-b border-slate-200 px-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs text-slate-600">
-                  <Code2 className="w-4 h-4 text-slate-500" />
+            {/* Right Pane: Action Header + Dark #1e1e1e Editor + Dark Sample Tests / Output Console */}
+            <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#0b0a0f]">
+              {/* Action Header (matching lms.bmsce.in bg-card #191720 + border #403a4f) */}
+              <div className="h-11 shrink-0 border-b border-[#403a4f] bg-[#191720] px-4 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs text-[#c2bbcf]">
+                  <Code2 className="w-4 h-4 text-[#9a92ab]" />
                   <select
                     value={lang}
                     onChange={(e) => setLang(e.target.value as 'Python' | 'Java' | 'C' | 'C++')}
-                    className="px-2.5 py-1 rounded-md border border-slate-300 bg-white text-xs font-medium text-slate-800"
+                    className="px-2.5 py-1 rounded-md border border-[#403a4f] bg-[#0b0a0f] text-xs font-medium text-[#f4f1f7]"
                   >
                     <option>Python</option>
                     <option>Java</option>
@@ -845,7 +845,7 @@ export function ContestExamPage() {
                   </select>
                   <button
                     onClick={() => setCodes({ ...codes, [codeKey]: currentProblem.starterCode[lang] })}
-                    className="text-xs text-slate-500 hover:text-slate-900 ml-2"
+                    className="text-xs text-[#9a92ab] hover:text-[#f4f1f7] ml-2"
                   >
                     Reset
                   </button>
@@ -858,24 +858,24 @@ export function ContestExamPage() {
                       setConsoleTab('Sample Tests');
                       executeOnServer('sample');
                     }}
-                    className="px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-transparent hover:bg-[#26232f] border border-[#787089] text-xs font-semibold text-[#f4f1f7] inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
                   >
                     {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-                    Submit Code
+                    Run
                   </button>
                   <button
                     disabled={running}
                     onClick={() => executeOnServer('submit')}
-                    className="px-3.5 py-1.5 rounded-md bg-[#0f172a] hover:bg-[#1e293b] text-xs font-semibold text-white disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#dab4ef] hover:opacity-90 text-xs font-semibold text-[#18161f] disabled:opacity-50"
                   >
                     Submit
                   </button>
                 </div>
               </div>
 
-              {/* Dark #1e1e1e Code Editor with Line Numbers */}
+              {/* Dark #1e1e1e Code Editor with #858585 Line Numbers & #d4d4d4 text */}
               <div className="flex-1 min-h-0 flex bg-[#1e1e1e] overflow-hidden">
-                <div className="w-11 shrink-0 py-4 bg-[#1e1e1e] border-r border-zinc-800 text-right pr-2.5 font-mono text-[12px] leading-relaxed text-zinc-500 select-none overflow-hidden">
+                <div className="w-11 shrink-0 py-4 bg-[#1e1e1e] text-right pr-3 font-mono text-[12px] leading-relaxed text-[#858585] select-none overflow-hidden">
                   {currentCode.split('\n').map((_, idx) => (
                     <div key={idx}>{idx + 1}</div>
                   ))}
@@ -884,21 +884,21 @@ export function ContestExamPage() {
                   value={currentCode}
                   onChange={(e) => setCodes({ ...codes, [codeKey]: e.target.value })}
                   spellCheck={false}
-                  className="flex-1 p-4 bg-[#1e1e1e] text-slate-100 font-mono text-[13px] leading-relaxed outline-none resize-none overflow-y-auto"
+                  className="flex-1 p-4 bg-[#1e1e1e] text-[#d4d4d4] font-mono text-[13px] leading-relaxed outline-none resize-none overflow-y-auto"
                 />
               </div>
 
-              {/* Bottom Console Panel */}
-              <div className="h-52 shrink-0 border-t border-slate-200 bg-white flex flex-col">
-                <div className="h-9 shrink-0 border-b border-slate-200 px-4 flex items-center gap-4 text-xs font-medium">
+              {/* Bottom Console Panel (matching lms.bmsce.in #191720 tab bar + #0b0a0f body) */}
+              <div className="h-52 shrink-0 border-t border-[#403a4f]/70 bg-[#0b0a0f] flex flex-col">
+                <div className="h-10 shrink-0 border-b border-[#403a4f] bg-[#191720] px-3 flex items-center gap-1 text-xs">
                   {(['Sample Tests', 'Custom Input', 'Output'] as const).map((t) => (
                     <button
                       key={t}
                       onClick={() => setConsoleTab(t)}
-                      className={`h-full border-b-2 transition-colors ${
+                      className={`h-7 rounded-md px-3 py-1.5 transition-colors ${
                         consoleTab === t
-                          ? 'border-slate-900 text-slate-900 font-semibold'
-                          : 'border-transparent text-slate-500 hover:text-slate-900'
+                          ? 'bg-[#26232f] text-[#f4f1f7] font-semibold shadow-sm'
+                          : 'text-[#c2bbcf] font-medium hover:text-[#f4f1f7]'
                       }`}
                     >
                       {t}
@@ -906,7 +906,7 @@ export function ContestExamPage() {
                   ))}
                 </div>
 
-                <div className="flex-1 p-3.5 overflow-y-auto text-xs space-y-2.5">
+                <div className="flex-1 p-3.5 overflow-y-auto text-xs space-y-2.5 bg-[#0b0a0f] text-[#f4f1f7]">
                   {consoleTab === 'Sample Tests' && !sampleResults && (
                     <>
                       <div className="flex items-center gap-2">
@@ -914,10 +914,10 @@ export function ContestExamPage() {
                           <button
                             key={idx}
                             onClick={() => setActiveSampleCase(idx)}
-                            className={`rounded border px-2.5 py-1 text-xs ${
+                            className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                               activeSampleCase === idx
-                                ? 'border-slate-300 bg-slate-100 font-semibold text-slate-900'
-                                : 'border-transparent text-slate-500 hover:text-slate-800'
+                                ? 'bg-[#26232f] text-[#f4f1f7] ring-1 ring-inset ring-[#403a4f]'
+                                : 'text-[#9a92ab] hover:text-[#f4f1f7]'
                             }`}
                           >
                             Case {idx + 1}
@@ -925,12 +925,12 @@ export function ContestExamPage() {
                         ))}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="rounded border border-slate-200 bg-slate-100 p-2.5 font-mono text-xs text-slate-800">
-                          <div className="text-[10px] font-sans font-semibold text-slate-500 mb-1">Input</div>
+                        <div className="rounded-lg border border-[#403a4f]/70 bg-[#26232f]/60 p-2.5 font-mono text-xs text-[#f4f1f7]">
+                          <div className="text-[10px] font-sans font-semibold text-[#9a92ab] mb-1">Input</div>
                           <pre className="whitespace-pre-wrap">{currentProblem.samples[activeSampleCase]?.input}</pre>
                         </div>
-                        <div className="rounded border border-slate-200 bg-slate-100 p-2.5 font-mono text-xs text-slate-800">
-                          <div className="text-[10px] font-sans font-semibold text-slate-500 mb-1">Expected Output</div>
+                        <div className="rounded-lg border border-[#403a4f]/70 bg-[#26232f]/60 p-2.5 font-mono text-xs text-[#f4f1f7]">
+                          <div className="text-[10px] font-sans font-semibold text-[#9a92ab] mb-1">Expected Output</div>
                           <pre className="whitespace-pre-wrap">{currentProblem.samples[activeSampleCase]?.output}</pre>
                         </div>
                       </div>
@@ -942,35 +942,47 @@ export function ContestExamPage() {
                       {sampleResults.map((tc) => (
                         <div
                           key={tc.caseNumber}
-                          className={`p-2.5 rounded-md border text-xs space-y-0.5 ${
-                            tc.passed ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50'
+                          className={`p-2.5 rounded-lg border text-xs space-y-0.5 ${
+                            tc.passed ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'
                           }`}
                         >
-                          <div className={`flex items-center justify-between font-semibold ${tc.passed ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          <div className={`flex items-center justify-between font-semibold ${tc.passed ? 'text-emerald-400' : 'text-rose-400'}`}>
                             <span>Sample Test Case {tc.caseNumber}</span>
                             <span>{tc.status} · {tc.timeMs} ms</span>
                           </div>
-                          {tc.input && <div className="font-mono text-slate-600">Input: {tc.input.replace(/\n/g, ' | ')}</div>}
-                          {tc.expected && <div className="font-mono text-slate-800">Expected: {tc.expected.replace(/\n/g, ' | ')}</div>}
-                          <div className="font-mono text-slate-800">Your Output: {tc.actual ? tc.actual.replace(/\n/g, ' | ') : '(empty)'}</div>
+                          {tc.input && <div className="font-mono text-[#9a92ab]">Input: {tc.input.replace(/\n/g, ' | ')}</div>}
+                          {tc.expected && <div className="font-mono text-[#f4f1f7]">Expected: {tc.expected.replace(/\n/g, ' | ')}</div>}
+                          <div className="font-mono text-[#f4f1f7]">Your Output: {tc.actual ? tc.actual.replace(/\n/g, ' | ') : '(empty)'}</div>
                         </div>
                       ))}
                     </div>
                   )}
 
                   {consoleTab === 'Custom Input' && (
-                    <textarea
-                      rows={4}
-                      defaultValue={currentProblem.samples[0]?.input}
-                      className="w-full p-2.5 rounded border border-slate-200 bg-slate-50 font-mono text-xs text-slate-800 outline-none"
-                    />
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-[#403a4f] text-[#9a92ab]">
+                        <span>Custom stdin</span>
+                        <button
+                          type="button"
+                          onClick={() => executeOnServer('sample')}
+                          className="inline-flex items-center gap-1 text-[#f4f1f7] hover:bg-[#26232f] px-2 py-1 rounded text-xs font-medium"
+                        >
+                          <Play className="w-3 h-3" /> Run on this input
+                        </button>
+                      </div>
+                      <textarea
+                        rows={3}
+                        defaultValue={currentProblem.samples[0]?.input}
+                        className="w-full p-2 bg-[#0b0a0f] font-mono text-xs text-[#f4f1f7] outline-none resize-none"
+                      />
+                    </div>
                   )}
 
                   {consoleTab === 'Output' && (
-                    <div className="text-slate-600 font-mono">
+                    <div className="text-sm text-[#9a92ab] font-mono">
                       {sampleResults
-                        ? `2 / 2 sample test cases passed.`
-                        : 'Click "Submit Code" to run sample test cases.'}
+                        ? '2 / 2 sample test cases passed.'
+                        : 'Run your code to see output here.'}
                     </div>
                   )}
                 </div>
