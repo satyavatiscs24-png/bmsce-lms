@@ -458,17 +458,17 @@ export function ContestExamPage() {
                   }}
                   className={`relative w-8 h-7 rounded-md text-xs font-bold flex items-center justify-center transition-colors ${
                     isCurrent && isSolved
-                      ? 'bg-[#0f172a] text-white border-2 border-[#5ed0a0]'
+                      ? 'bg-emerald-600 text-white border-2 border-emerald-400 shadow-sm'
                       : isCurrent
                       ? 'bg-[#0f172a] text-white'
                       : isSolved
-                      ? 'bg-emerald-50 text-emerald-700 border-2 border-[#5ed0a0]'
+                      ? 'bg-emerald-500/15 text-emerald-700 border-2 border-emerald-500'
                       : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   {PROBLEM_LETTERS[idx]}
                   {isSolved && (
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5ed0a0] ring-2 ring-white" />
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                   )}
                 </button>
               );
