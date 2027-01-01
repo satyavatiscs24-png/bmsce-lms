@@ -453,26 +453,35 @@ export function ContestExamPage() {
           </div>
 
           {/* Centered A, B, C, D, E, F */}
-          <div className="flex items-center justify-center gap-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
-            {EXAM_CODING_PROBLEMS.map((p, idx) => (
-              <button
-                key={p.slug}
-                onClick={() => {
-                  setCodeIdx(idx);
-                  setSampleResults(null);
-                  setSubmitView(null);
-                }}
-                className={`w-8 h-7 rounded-md text-xs font-bold flex items-center justify-center transition-colors ${
-                  idx === codeIdx
-                    ? 'bg-[#0f172a] text-white'
-                    : submittedProblems[p.slug]
-                    ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {PROBLEM_LETTERS[idx]}
-              </button>
-            ))}
+          <div className="flex items-center justify-center gap-1.5 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+            {EXAM_CODING_PROBLEMS.map((p, idx) => {
+              const isSolved = Boolean(submittedProblems[p.slug]);
+              const isCurrent = idx === codeIdx;
+              return (
+                <button
+                  key={p.slug}
+                  onClick={() => {
+                    setCodeIdx(idx);
+                    setSampleResults(null);
+                    setSubmitView(null);
+                  }}
+                  className={`relative w-8 h-7 rounded-md text-xs font-bold flex items-center justify-center transition-colors ${
+                    isCurrent && isSolved
+                      ? 'bg-[#0f172a] text-white border-2 border-[#5ed0a0]'
+                      : isCurrent
+                      ? 'bg-[#0f172a] text-white'
+                      : isSolved
+                      ? 'bg-emerald-50 text-emerald-700 border-2 border-[#5ed0a0]'
+                      : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  {PROBLEM_LETTERS[idx]}
+                  {isSolved && (
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5ed0a0] ring-2 ring-white" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/* Right: 752, Timer Pill + Mute, History, Leaderboard Trophy, Send + Finish */}
