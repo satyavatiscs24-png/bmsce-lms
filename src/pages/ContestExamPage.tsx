@@ -11,11 +11,11 @@ import {
   Globe,
   Loader2,
   Lock,
+  Network,
   Play,
   Power,
   RotateCw,
   Terminal,
-  Wifi,
   XCircle,
 } from 'lucide-react';
 import { CONTEST_MCQS, EXAM_CODING_PROBLEMS } from '../data/contestExamData';
@@ -60,7 +60,7 @@ export function SebLaunchModal({
     }
     onClose();
     window.open(
-      `${origin}/contests/${contestId}/exam`,
+      `${origin}/contests/${contestId}/exam?start=quiz`,
       'bmsce-seb-exam',
       'popup=yes,fullscreen=yes,width=1440,height=900,menubar=no,toolbar=no,location=no,status=no'
     );
@@ -800,7 +800,10 @@ export function ContestExamPage() {
 
         <div className="flex items-center gap-3">
           <span className="font-medium text-[11px]">ENG</span>
-          <Wifi className="w-3.5 h-3.5 text-zinc-700" />
+          {/* Common LAN / Ethernet Connected Icon */}
+          <span title="Connected to Common LAN" className="inline-flex items-center gap-1 text-zinc-700">
+            <Network className="w-3.5 h-3.5" />
+          </span>
           {/* Live Laptop Battery Level in Green (matching SEB video) */}
           <div className="flex items-center gap-1.5" title={`Battery: ${batteryPct}%`}>
             <div className="relative w-6 h-3 rounded-[2px] border border-zinc-700 p-[1px] flex items-center">
