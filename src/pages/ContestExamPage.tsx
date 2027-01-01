@@ -526,7 +526,7 @@ export function ContestExamPage() {
       )}
 
       {/* Main Content */}
-      <div className={section === 'B' && !submitView && !examFinishedScreen ? 'flex-1 flex flex-col min-h-0 overflow-hidden pb-10' : 'flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto pb-20'}>
+      <div className={section === 'B' && !examFinishedScreen ? 'flex-1 flex flex-col min-h-0 overflow-hidden pb-10' : 'flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto pb-20'}>
         {examFinishedScreen ? (
           <div className="max-w-lg mx-auto my-12 rounded-xl border border-slate-200 bg-white text-slate-900 p-8 text-center space-y-5 shadow-xl">
             <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
@@ -699,9 +699,9 @@ export function ContestExamPage() {
             )}
           </div>
         ) : submitView ? (
-          /* Two-Column Split Screen on Submit (styled like lms.bmsce.in Accepted Submission UI) */
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 bg-[#0b0a0f] text-[#f4effa] p-4 rounded-xl">
-            <div className="md:col-span-6 space-y-4 max-h-[78vh] overflow-y-auto pr-1">
+          /* Full-height Edge-to-Edge Two-Column Split Screen on Submit (no white margin) */
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 bg-[#0b0a0f] text-[#f4effa] p-5 min-h-0 overflow-hidden">
+            <div className="md:col-span-6 space-y-4 overflow-y-auto pr-1">
               {/* Verdict Summary Card */}
               <div className="rounded-xl border border-[#3f3a4f] bg-[#191720] px-5 py-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
@@ -819,23 +819,23 @@ export function ContestExamPage() {
               </div>
             </div>
 
-            <div className="md:col-span-6 rounded-xl border border-[#3f3a4f] bg-[#191720] overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="px-4 py-3 border-b border-[#3f3a4f] flex items-center justify-between">
+            <div className="md:col-span-6 rounded-xl border border-[#3f3a4f] bg-[#191720] overflow-hidden flex flex-col justify-between min-h-0">
+              <div className="flex-1 flex flex-col min-h-0">
+                <div className="px-4 py-3 border-b border-[#3f3a4f] flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Code2 className="h-4 w-4 text-[#9991ab]" />
+                    <Code2 className="h-4 w-4 text-[#9a93aa]" />
                     <span>Code</span>
-                    <span className="bg-[#25232f] text-[#c0b8d1] font-mono text-xs rounded-full px-2.5 py-0.5">
+                    <span className="bg-[#25232f] text-[#c2bccf] font-mono text-xs rounded-full px-2.5 py-0.5">
                       {lang}
                     </span>
                   </div>
-                  <span className="text-xs text-[#9991ab]">Problem {PROBLEM_LETTERS[codeIdx]}</span>
+                  <span className="text-xs text-[#9a93aa]">Problem {PROBLEM_LETTERS[codeIdx]}</span>
                 </div>
-                <pre className="p-4 bg-[#1e1e1e] text-[#d4d4d4] font-mono text-xs overflow-x-auto max-h-[56vh] overflow-y-auto leading-relaxed">
+                <pre className="flex-1 p-4 bg-[#1e1e1e] text-[#d4d4d4] font-mono text-xs overflow-auto leading-relaxed">
                   {submitView.submittedCode}
                 </pre>
               </div>
-              <div className="p-4 border-t border-[#3f3a4f] flex items-center justify-end gap-3">
+              <div className="p-4 border-t border-[#3f3a4f] flex items-center justify-end gap-3 shrink-0">
                 <button
                   onClick={() => setSubmitView(null)}
                   className="px-4 py-2 rounded-lg border border-[#787089] bg-transparent hover:bg-[#25232f] text-xs font-semibold text-[#f4effa]"
