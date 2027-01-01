@@ -8,7 +8,6 @@ import {
   Clock,
   Download,
   ExternalLink,
-  Globe,
   Loader2,
   Lock,
   Play,
@@ -29,6 +28,32 @@ interface ExecCaseResult {
   actual?: string;
   error?: string;
   timeMs: number;
+}
+
+function SebLogoIcon({ className = 'w-6 h-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      {/* Blue globe */}
+      <circle cx="34" cy="34" r="24" fill="#1d74c6" stroke="#38bdf8" strokeWidth="2" />
+      {/* Orange continents */}
+      <path
+        d="M20 20c5-4 12-5 17-2 3 2 2 6-1 8-4 2-3 6 1 7 4 1 7 5 5 10-2 5-8 10-14 9-5-1-8-6-7-12 1-5-4-9-3-14 0-2 1-4 2-6z"
+        fill="#f97316"
+      />
+      <path d="M44 24c4 1 8 5 8 10s-4 9-8 8c-3-1-4-4-2-8 1-3 0-7 2-10z" fill="#fb923c" />
+      {/* Dark keyhole */}
+      <circle cx="35" cy="33" r="4.5" fill="#18181b" />
+      <path d="M32.5 36 L30 48 L39 48 L36.5 36 Z" fill="#18181b" />
+      {/* Grey key angled from top-left */}
+      <path
+        d="M12 14 L22 14 L22 24 L12 24 Z M15 17 L19 17 L19 21 L15 21 Z"
+        fill="#52525b"
+        fillRule="evenodd"
+        transform="rotate(-20 17 19)"
+      />
+      <path d="M20 20 L35 33" stroke="#52525b" strokeWidth="4.5" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 export function SebLaunchModal({
@@ -361,9 +386,7 @@ export function ContestExamPage() {
       <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
         <div className="w-80 bg-[#F3F4F6] text-zinc-900 rounded shadow-2xl border border-zinc-300 overflow-hidden">
           <div className="p-5 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-sky-600 text-white flex items-center justify-center shrink-0">
-              <Globe className="w-7 h-7" />
-            </div>
+            <SebLogoIcon className="w-12 h-12 shrink-0" />
             <div>
               <div className="font-bold text-lg text-sky-700 leading-tight">SEB</div>
               <div className="text-xs font-semibold text-zinc-700">Safe Exam Browser</div>
@@ -787,25 +810,35 @@ export function ContestExamPage() {
         </div>
       )}
 
-      {/* SEB 3.10 Bottom Taskbar (Light grey bar with left SEB globe & right ENG, Wi-Fi, Battery, Clock, Power) */}
-      <div className="fixed bottom-0 inset-x-0 h-9 border-t border-zinc-300 bg-[#F3F4F6] text-zinc-800 px-3 flex items-center justify-between text-xs select-none z-50">
+      {/* SEB 3.10 Bottom Taskbar */}
+      <div className="fixed bottom-0 inset-x-0 h-10 border-t border-zinc-300 bg-[#F3F4F6] text-zinc-800 px-3 flex items-center justify-between text-xs select-none z-50">
         <button
           onClick={() => setSebDrawerOpen((v) => !v)}
           title="Safe Exam Browser Menu"
-          className="w-7 h-7 rounded hover:bg-zinc-200 flex items-center justify-center text-sky-600"
+          className="w-8 h-8 rounded hover:bg-zinc-200 flex items-center justify-center"
         >
-          <Globe className="w-4 h-4" />
+          <SebLogoIcon className="w-6 h-6" />
         </button>
 
-        <div className="flex items-center gap-3">
-          <span className="font-medium text-[11px]">ENG</span>
+        <div className="flex items-center gap-3.5">
+          {/* Dynamic Laptop Battery in Green */}
+          <div className="flex items-center gap-1.5" title={`Battery: ${batteryPct}%`}>
+            <div className="relative w-6 h-3.5 rounded-[2px] border border-zinc-700 p-[1px] flex items-center bg-white">
+              <div
+                className="h-full bg-emerald-600 rounded-[1px] transition-all"
+                style={{ width: `${Math.max(8, batteryPct)}%` }}
+              />
+              <div className="w-[2px] h-1.5 bg-zinc-700 absolute -right-[3px] rounded-r-[1px]" />
+            </div>
+          </div>
+
+          <span className="font-medium text-[11px] tracking-wide">ENG</span>
+
           {/* Common LAN / Ethernet Connected Icon (Monitor + RJ45 Cable) */}
           <span title="Connected to Common LAN" className="inline-flex items-center text-zinc-800">
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              {/* Monitor */}
               <path d="M15 5H4a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 4 17h12" />
               <path d="M7.5 17v3M11.5 17v3M6 20h7" />
-              {/* RJ45 Ethernet Plug & Cable */}
               <rect x="16" y="2.5" width="5.5" height="6.5" rx="1" />
               <line x1="16" y1="5" x2="21.5" y2="5" />
               <line x1="17.8" y1="3.7" x2="17.8" y2="4.1" />
@@ -813,18 +846,15 @@ export function ContestExamPage() {
               <line x1="18.75" y1="9" x2="18.75" y2="21" />
             </svg>
           </span>
-          {/* Live Laptop Battery Level in Green (matching SEB video) */}
-          <div className="flex items-center gap-1.5" title={`Battery: ${batteryPct}%`}>
-            <div className="relative w-6 h-3 rounded-[2px] border border-zinc-700 p-[1px] flex items-center">
-              <div
-                className="h-full bg-emerald-500 rounded-[1px] transition-all"
-                style={{ width: `${Math.max(8, batteryPct)}%` }}
-              />
-              <div className="w-[2px] h-1.5 bg-zinc-700 absolute -right-[3px] rounded-r-[1px]" />
+
+          {/* Dynamic Time & Date */}
+          <div className="text-right leading-tight font-mono text-[10px]">
+            <div className="font-semibold text-zinc-900">{nowTime}</div>
+            <div className="text-zinc-600">
+              {new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}
             </div>
-            <span className="font-mono text-[11px] font-medium text-emerald-700">{batteryPct}%</span>
           </div>
-          <span className="font-mono text-[11px]">{nowTime}</span>
+
           <button
             onClick={() => {
               setQuitPassword('');
@@ -833,7 +863,7 @@ export function ContestExamPage() {
             }}
             title="Quit SEB"
             aria-label="Quit Safe Exam Browser"
-            className="w-7 h-7 rounded hover:bg-red-100 hover:text-red-700 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded bg-zinc-200/80 hover:bg-red-100 hover:text-red-700 flex items-center justify-center transition-colors"
           >
             <Power className="w-4 h-4" />
           </button>
