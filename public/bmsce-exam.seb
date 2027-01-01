@@ -5,7 +5,7 @@
   <key>originatorVersion</key>
   <string>SEB_Win_3.10.1</string>
   <key>startURL</key>
-  <string>http://localhost:5173/contests/cmx71i24l1j20ul3msngj7jlf/exam</string>
+  <string>https://bmsce-lms-j63q.onrender.com/contests/cmx71i24l1j20ul3msngj7jlf/exam</string>
   <key>browserViewMode</key>
   <integer>1</integer>
   <key>createNewDesktop</key>
@@ -27,7 +27,7 @@
   <key>enableURLFilter</key>
   <false/>
   <key>quitURL</key>
-  <string>http://localhost:5173/contests/cmx71i24l1j20ul3msngj7jlf</string>
+  <string>https://bmsce-lms-j63q.onrender.com/contests/cmx71i24l1j20ul3msngj7jlf</string>
   <key>sendBrowserExamKey</key>
   <true/>
 </dict>
